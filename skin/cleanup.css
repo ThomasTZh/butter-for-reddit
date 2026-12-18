@@ -1,0 +1,837 @@
+/*
+ * Butter skin - baseline styles (M3b).
+ *
+ * Applied by the engine from the manifest at document_start, before the rule
+ * engine (content_skin.js) has fetched rules.json. Two jobs:
+ *
+ *   1. A CSS safety net for the v1 hard gate: the "Get the best of Reddit in
+ *      the app" bottom sheet must never be visible, not even for the couple of
+ *      milliseconds before rules.json arrives. content_skin.js owns removing
+ *      the sheet's body.rpl-scroll-lock class; CSS cannot do that.
+ *   2. The reading layer: calmer column, type and spacing, and media that fits
+ *      the column. Element hiding lives in rules.json, the single edit point
+ *      for decluttering. NSFW blur/reveal are Reddit's own account settings
+ *      (v0.2.1d), so there is no Butter NSFW styling left.
+ *
+ * Specificity note: Reddit's utility classes are class selectors, so a plain
+ * element selector loses. The handful of overrides here use !important on
+ * purpose, scoped to one property and commented; rules.json does not.
+ */
+
+/* --- v1 hard gate: app-install sheet -------------------------------------- */
+/* The sheet is a modal bottom sheet with the experiment id in its id; match
+ * only the configured-xpromo prefix, never the full mweb3x id. The empty
+ * custom element that injects it is hidden too, so the sheet never paints. */
+[id^="configured-xpromo"],
+configured-xpromo-modal,
+div.rpl-bottom-sheet.configured-xpromo {
+  display: none !important;
+}
+
+/* --- paint-time safety net for the never-show surfaces -------------------- */
+/* Duplicates the primary selectors in rules.json on purpose: this file is
+ * applied by the engine at document_start, so these surfaces never flash while
+ * rules.json is in flight. If a hook changes, rules.json remains the authority;
+ * stale entries here are harmless (they select nothing). */
+#xpromo-small-header,
+shreddit-ad-post,
+shreddit-comments-page-ad,
+shreddit-async-loader#data-protection-consent-wrapper,
+data-protection-consent,
+rpl-dialog-sheet#data-protection-consent-sheet {
+  display: none !important;
+}
+
+/* --- engine hooks --------------------------------------------------------- */
+[data-butter-hidden="1"] {
+  display: none !important;
+}
+
+/* Empty promoted wrapper: hiding shreddit-ad-post alone can leave the article
+ * shell and its spacing behind. :has() is supported by Gecko 153. */
+article:has(> shreddit-ad-post) {
+  display: none !important;
+}
+
+/* --- reading column ------------------------------------------------------- */
+/* Phones are already one column; this keeps the feed a readable single column
+ * on wide windows and stops media from escaping it. */
+#main-content {
+  max-width: 760px !important;
+  margin-inline: auto !important;
+}
+
+.subgrid-container {
+  max-width: 760px !important;
+  margin-inline: auto !important;
+}
+
+/* Calmer spacing between posts: a little more air, no extra borders. */
+shreddit-feed > article {
+  margin-block: 0 10px !important;
+}
+
+shreddit-post {
+  padding-block: 10px !important;
+}
+
+/* Type: if Reddit renders the title as a heading, calm it down. Utility-class
+ * sizes otherwise own the title, so this is a nudge, not a replacement. */
+shreddit-post h1,
+shreddit-post h2 {
+  font-size: 1.06rem !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Body copy: comfortable line height for the self-post text. */
+shreddit-post [slot="text-body"],
+shreddit-post-text-body {
+  line-height: 1.55 !important;
+}
+
+/* --- inline media sizing (v0.2f) ----------------------------------------- */
+/* Inline pictures and videos are sized like an app: as wide as the reading
+ * column, never taller than 80% of the visible viewport, aspect ratio kept,
+ * contained (never cropped) and centred, with small images left at their own
+ * size instead of being blown up.
+ *
+ * Where the cap goes: Reddit reserves the media height on a container with an
+ * inline aspect-ratio (feed/post cards) or a fixed-height gallery carousel, and
+ * its own rules stretch the media inside to width/height 100%. Capping the
+ * container keeps that reservation - so nothing jumps while the image loads -
+ * and the media inside is then shrunk to fit (width/height auto plus max
+ * limits) and centred in its box. A very tall image therefore renders at 80vh
+ * and a wide one at the column width, both without cropping.
+ *
+ * The media elements themselves get max-width/max-height only (no width or
+ * height override) in markdown bodies and comments, which is what keeps a
+ * small image at its intrinsic size. Emotes and flair icons are inline text
+ * glyphs, not inline media, and are excluded.
+ *
+ * Everything is gated off while Reddit's lightbox is open: full-screen media is
+ * the lightbox's own state (see the lightbox section below), and the native
+ * gallery viewer and player are native activities, never touched by CSS. */
+
+/* Media never pushes the column wider than the screen (v0.1 rule, kept). */
+[slot="post-media-container"],
+[slot="post-media-container"] shreddit-player,
+[slot="post-media-container"] gallery-carousel,
+gallery-carousel {
+  max-width: 100% !important;
+}
+
+body:not(.butter-lightbox-open) :is(
+  [slot="post-media-container"] [data-aspect-ratio-container],
+  [slot="post-media-container"] gallery-carousel,
+  [slot="post-media-container"] shreddit-aspect-ratio
+) {
+  max-height: 80vh !important;
+  max-height: 80dvh !important;
+  /* Reddit's 220px floor would win over max-height on very short windows. */
+  min-height: 0 !important;
+}
+
+/* The gallery carousel is an inline custom element on the phone layout, and an
+ * inline box ignores max-height (measured on device 2026-12-07: computed
+ * max-height 278px, rendered height 540px). Give it a block box whose height is
+ * Reddit's own initial gallery height capped by the viewport, so the slides
+ * keep their 100%-height sizing and no full-height slide leaks out. */
+body:not(.butter-lightbox-open) [slot="post-media-container"] gallery-carousel {
+  display: block !important;
+  height: min(var(--gallery-initial-height, 540px), 80vh) !important;
+  height: min(var(--gallery-initial-height, 540px), 80dvh) !important;
+  max-height: 80vh !important;
+  max-height: 80dvh !important;
+  overflow: hidden !important;
+}
+
+/* In-place inline video (v0.2p): a minimal progress line over the player that
+ * fades out by itself. No buttons, no download/save controls inline. */
+.butter-inline-progress {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 3px !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  opacity: 0 !important;
+  transition: opacity 200ms ease !important;
+  pointer-events: none !important;
+  z-index: 50 !important;
+}
+
+.butter-inline-progress.butter-inline-progress-visible {
+  opacity: 1 !important;
+}
+
+.butter-inline-progress-fill {
+  height: 100% !important;
+  width: 0%;
+  background: #ff4500 !important;
+}
+
+/* Inline galleries are dragged in place (v0.2o): keep vertical scrolling
+ * native while horizontal pointer gestures reach the sweep handler, and stop
+ * the browser's image drag from stealing the gesture. */
+body:not(.butter-lightbox-open) [slot="post-media-container"] gallery-carousel {
+  touch-action: pan-y;
+}
+
+[slot="post-media-container"] gallery-carousel img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* The media box inside a card becomes a centring box; its blurred backdrop
+ * keeps filling it and the primary image shrinks to fit. */
+body:not(.butter-lightbox-open) [slot="post-media-container"] .media-lightbox-img {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+}
+
+body:not(.butter-lightbox-open) [slot="post-media-container"] img.post-background-image-filter {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body:not(.butter-lightbox-open) [slot="post-media-container"] :is(
+  img[data-post-media-primary],
+  img.non-lightboxed-content
+) {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 80vh !important;
+  max-height: min(80dvh, 100%) !important;
+  object-fit: contain !important;
+}
+
+/* Fallback for any other image or video in a media slot (thumbnails, previews,
+ * future markup): never wider than the column and height from the ratio, as in
+ * v0.1. The primary media, the blurred backdrop and lightbox media have their
+ * own rules above. */
+[slot="post-media-container"] img:not([data-post-media-primary]):not(.non-lightboxed-content):not(.post-background-image-filter):not(gallery-carousel img):not(.butter-card-img),
+[slot="post-media-container"] video:not(.non-lightboxed-content):not(.butter-card-video) {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Inline videos: the feed/post player lives inside the capped container, a
+ * comment or text-body video is sized directly. */
+body:not(.butter-lightbox-open) :is(
+  [slot="post-media-container"] video:not(.butter-card-video),
+  [slot="post-media-container"] shreddit-player,
+  shreddit-post .md video,
+  shreddit-comment video,
+  shreddit-comment shreddit-player
+) {
+  max-width: 100% !important;
+  max-height: 80vh !important;
+  max-height: 80dvh !important;
+  object-fit: contain !important;
+}
+
+/* Markdown media in post bodies and comments: max limits only, so an image
+ * smaller than the column keeps its size (never upscaled) and the browser
+ * preserves the aspect ratio of a capped one. A picture that owns its
+ * paragraph is centred; images inline in a sentence keep their inline flow. */
+body:not(.butter-lightbox-open) :is(
+  shreddit-post .md img,
+  shreddit-comment .md img,
+  shreddit-comment [slot="comment"] img
+):not(.emote):not(.flair-image) {
+  /* width/height auto beat Reddit's width/height attributes and let the browser
+   * keep the aspect ratio while the max-* pair applies; without it an image
+   * with both attributes is squashed by the two independent clamps. */
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 80vh !important;
+  max-height: 80dvh !important;
+  border-radius: 8px !important;
+}
+
+body:not(.butter-lightbox-open) :is(
+  .md > p > img:only-child,
+  .md > p > a:only-child > img
+):not(.emote):not(.flair-image) {
+  display: block !important;
+  margin-inline: auto !important;
+}
+
+/* --- injected "App settings" row ----------------------------------------- */
+/* One additive anchor at the top of Reddit's own user menu; it inherits the
+ * menu's colour and text size so it does not look bolted on. */
+.butter-menu-row {
+  display: flex !important;
+  align-items: center;
+  min-height: 48px;
+  padding: 12px 16px;
+  color: inherit !important;
+  text-decoration: none !important;
+  font: 500 16px/22px system-ui, -apple-system, sans-serif !important;
+  list-style: none !important;
+  cursor: pointer;
+}
+
+li.butter-menu-row {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.butter-menu-row:hover,
+.butter-menu-row:focus-visible {
+  background: rgba(127, 127, 127, 0.14);
+  outline: none;
+}
+
+/* --- fullscreen media lightbox (M4a) ------------------------------------- */
+/* Hide-only fullscreen restyle: the lightbox DOM is untouched, only its box
+ * and the page chrome behind it are restyled. The <shreddit-media-lightbox>
+ * element exists in the DOM while closed and Reddit sets body.rpl-scroll-lock
+ * for any modal (including the account drawer), so the script marks the
+ * element with data-butter-lightbox="open" only when it is actually visible and
+ * the body with .butter-lightbox-open. Every rule keys on those markers; an
+ * earlier body.rpl-scroll-lock gate painted the closed lightbox as a black
+ * full-screen layer over the account drawer (t19). */
+
+/* The host/box rules were removed after a device regression: forcing the
+ * lightbox host and its inner boxes to fixed/100vh made Reddit close the
+ * lightbox about a second after opening (kept open without these rules in an
+ * isolation build). Reddit's own lightbox is already fullscreen; the skin only
+ * sizes the media and hides the page chrome. No DOM changes. */
+
+shreddit-media-lightbox[data-butter-lightbox="open"] img,
+shreddit-media-lightbox[data-butter-lightbox="open"] video,
+shreddit-media-lightbox[data-butter-lightbox="open"] shreddit-player,
+shreddit-media-lightbox[data-butter-lightbox="open"] shreddit-aspect-ratio {
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  margin: auto !important;
+  border-radius: 0 !important;
+}
+
+/* Page chrome behind the open lightbox only (body.butter-lightbox-open is set
+ * by the content script when the lightbox is actually visible). */
+body.butter-lightbox-open shreddit-header-small,
+body.butter-lightbox-open shreddit-header-large,
+body.butter-lightbox-open shreddit-bottom-navigation,
+body.butter-lightbox-open #bottom-navigation,
+body.butter-lightbox-open footer {
+  display: none !important;
+}
+
+/* --- text size setting (v0.2e) -------------------------------------------- */
+/* content_skin.js writes two things on <html> whenever the app sends settings:
+ *
+ *   data-butter-font-scale="small|default|large|extra_large|custom"   level
+ *   style="--butter-font-scale: 1.15"                                factor
+ *
+ * Every rule below is gated on a non-default marker, so "Default" (and a page
+ * that never received settings) applies no font override at all and renders
+ * exactly like v0.1. Base sizes are Reddit's own, read from the live page at
+ * phone width (393 CSS px, 2026-12-07): feed title 1rem/1.25rem, post body and
+ * comment text 0.875rem/1.25rem, post and comment labels 0.75rem/1rem, comment
+ * meta container 0.875rem/1.25rem. Post page titles are h1/h2 and Butter's
+ * reading layer already calms them to 1.06rem (unitless 1.3 line height), so
+ * that rule scales 1.06rem instead of Reddit's raw 1.125rem.
+ *
+ * Absolute rem bases are deliberate: an element that matches two rules
+ * (e.g. a .md inside a text-body slot) resolves to the same absolute size
+ * instead of compounding, so fallbacks cannot double-scale.
+ *
+ * Only text properties are touched. Icons (SVG with their own box), buttons,
+ * action bars, media and Reddit's lightbox keep their own sizes, and no rule
+ * sets width/height, so photos and videos cannot be scaled by the text
+ * setting. Line heights are scaled where Reddit's fixed line height would
+ * otherwise be smaller than the enlarged glyphs (titles) and floored at the
+ * original one elsewhere, so text never overlaps and nothing clips. */
+
+html[data-butter-font-scale]:not([data-butter-font-scale="default"])
+  :is(
+    shreddit-post a[slot="title"],
+    shreddit-post [data-testid="post-title"],
+    shreddit-title [slot="title"]
+  ) {
+  font-size: calc(1rem * var(--butter-font-scale, 1)) !important;
+  line-height: calc(1.25rem * var(--butter-font-scale, 1)) !important;
+}
+
+/* Post pages (and the post overlay) render the title as an h1/h2. The base is
+ * 1.06rem, not Reddit's raw 1.125rem: the reading layer above already calms
+ * every post heading to 1.06rem with a unitless 1.3 line height, so scaling
+ * that base keeps the perceived change equal to the chosen factor instead of
+ * shrinking on "Small". The unitless line height scales with the font size on
+ * its own. */
+html[data-butter-font-scale]:not([data-butter-font-scale="default"])
+  :is(shreddit-post h1[slot="title"], shreddit-post h2[slot="title"]) {
+  font-size: calc(1.06rem * var(--butter-font-scale, 1)) !important;
+}
+
+/* Post body and comment text: Reddit's .md block, whether it sits in a post's
+ * text-body slot or in a comment. .usertext-body is the fallback for markup
+ * that predates the current comment element. */
+html[data-butter-font-scale]:not([data-butter-font-scale="default"])
+  :is(
+    shreddit-post [slot="text-body"],
+    shreddit-post [slot="text-body"] .md,
+    shreddit-post-text-body .md,
+    shreddit-comment .md,
+    shreddit-comment [slot="comment"] .md,
+    shreddit-comment .usertext-body
+  ) {
+  font-size: calc(0.875rem * var(--butter-font-scale, 1)) !important;
+  line-height: max(1.25rem, 1.35em) !important;
+}
+
+/* Post and comment metadata labels (community, author, age, score). Header
+ * and bottom-navigation labels are deliberately left at Reddit's own size:
+ * they sit in fixed-height chrome, and a clipped header is worse than a
+ * slightly inconsistent label. */
+html[data-butter-font-scale]:not([data-butter-font-scale="default"])
+  :is(shreddit-comment [slot="commentMeta"]) {
+  font-size: calc(0.875rem * var(--butter-font-scale, 1)) !important;
+  line-height: max(1.25rem, 1.35em) !important;
+}
+
+html[data-butter-font-scale]:not([data-butter-font-scale="default"])
+  :is(
+    shreddit-post [slot="credit-bar"],
+    shreddit-post [slot="credit-bar"] a,
+    shreddit-post [slot="credit-bar"] time,
+    shreddit-post [slot="credit-bar"] faceplate-number,
+    shreddit-comment [slot="commentMeta"] a,
+    shreddit-comment [slot="commentMeta"] time,
+    shreddit-comment [slot="commentMeta"] faceplate-number
+  ) {
+  font-size: calc(0.75rem * var(--butter-font-scale, 1)) !important;
+  line-height: calc(1rem * var(--butter-font-scale, 1)) !important;
+}
+
+/* Butter's own injected menu row is a UI label too. It needs no marker gate:
+ * the variable falls back to 1, so a default level keeps the current 16px. */
+.butter-menu-row {
+  font-size: calc(16px * var(--butter-font-scale, 1)) !important;
+}
+
+/* --- Boost-style media cards (v0.2.2b) ----------------------------------- */
+/* The card renderer in content_skin.js appends .butter-card inside the post's
+ * media slot and marks the slot data-butter-card. Reddit's own media wrapper
+ * stays in the DOM (hidden here) because it carries the gallery slides, the
+ * player's HLS URL and the blur markers the routing and Reddit's own reveal
+ * need; only the presentation is ours. */
+[data-butter-card] > :not([data-butter-card-node]) {
+  display: none !important;
+}
+
+/* v0.3c: a crosspost keeps its credit bar, embedded title and vote line, so
+ * only the embedded medium is hidden under the card. The second selector beats
+ * the gallery-carousel `display:block !important` rule above on specificity. */
+[data-butter-card-original],
+body:not(.butter-lightbox-open) [slot="post-media-container"] [data-butter-card-original] {
+  display: none !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+}
+
+/* v0.3.1e: with the crosspost card in place the media starts directly below
+ * the embedded title. Reddit's credit/title block carries a 12 px
+ * margin-bottom (mb-sm); the card renderer marks that block for crosspost
+ * cards (video, gallery and image alike) and this tightens it to 4 px, so no
+ * gap remains between the embedded title and the media. The marker is removed
+ * when the card goes away (cardCrosspostShowMedia). */
+[data-butter-card-crosspost-title="1"] {
+  margin-bottom: 4px !important;
+}
+
+.butter-card {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: var(--butter-card-bg, #0f1416) !important;
+  outline: none !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.butter-card:focus-visible {
+  box-shadow: 0 0 0 2px #ff4500 !important;
+}
+
+/* The media box reserves its height from the media's own aspect ratio at the
+ * card's full width, so the card cannot jump and a wide picture gets a short
+ * box. Only when the natural height exceeds 80 % of the visible viewport does
+ * the cap bind; then the media is contained (never cropped) and the blurred
+ * backdrop below fills the leftover area, so the box is never a blank band. */
+.butter-card-media {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 80vh !important;
+  max-height: 80dvh !important;
+  overflow: hidden !important;
+  background: #0b1416 !important;
+}
+
+/* The blurred fill behind a contained (capped) picture or video. When the box
+ * is not capped the contained media covers it exactly, so it is invisible. */
+.butter-card-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  z-index: 0 !important;
+  transform: scale(1.16) !important;
+  filter: blur(18px) brightness(0.55) saturate(1.12) !important;
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+}
+
+.butter-card-img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+}
+
+/* Play control (decorative: the whole card opens Butter's player in v0.2.2b;
+ * v0.2.2d turns this into the inline muted/audible player control). */
+.butter-card-play {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 56px !important;
+  height: 56px !important;
+  margin: -28px 0 0 -28px !important;
+  border-radius: 50% !important;
+  background: rgba(0, 0, 0, 0.62) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+.butter-card-play::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 22px !important;
+  top: 17px !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-style: solid !important;
+  border-width: 11px 0 11px 18px !important;
+  border-color: transparent transparent transparent #ffffff !important;
+}
+
+.butter-card-badge {
+  position: absolute !important;
+  right: 10px !important;
+  bottom: 10px !important;
+  z-index: 3 !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.72) !important;
+  color: #ffffff !important;
+  font: 600 11px/1.3 system-ui, -apple-system, sans-serif !important;
+  /* v0.3b: the video badge is the playback time indicator, so its digits must
+   * not shift the pill from second to second. */
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+  white-space: nowrap !important;
+  letter-spacing: 0.01em !important;
+  pointer-events: none !important;
+}
+
+/* --- own gallery carousel (v0.2.2c) -------------------------------------- */
+/* The card owns the track. Vertical scrolling stays native (touch-action:
+ * pan-y); the gesture handler takes over once the movement is clearly
+ * horizontal. The track is a plain flex row of full-width slides, moved with a
+ * single translate3d; the dots are painted from the committed index. */
+.butter-card[data-butter-card-kind="gallery"] .butter-card-media {
+  touch-action: pan-y !important;
+  user-select: none !important;
+}
+
+.butter-gallery-track {
+  position: relative !important;
+  display: flex !important;
+  width: 100% !important;
+  height: 100% !important;
+  will-change: transform !important;
+  transform: translate3d(0, 0, 0);
+}
+
+.butter-gallery-slide {
+  position: relative !important;
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+.butter-gallery .butter-card-img,
+.butter-gallery-img {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+}
+
+.butter-gallery-dots {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 10px !important;
+  z-index: 3 !important;
+  display: flex !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  pointer-events: none !important;
+}
+
+.butter-gallery-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28) !important;
+  transition: background 120ms ease, transform 120ms ease !important;
+}
+
+.butter-gallery-dot.is-active {
+  background: #ffffff !important;
+  transform: scale(1.25) !important;
+}
+
+/* --- own inline video (v0.2.2d) ------------------------------------------ */
+/* The card owns the whole player surface: video frame, loading spinner,
+ * play/pause glyph, mute button, duration and the retry/fallback message. */
+.butter-card[data-butter-card-kind="video"] .butter-card-media {
+  touch-action: manipulation !important;
+  cursor: pointer;
+}
+
+.butter-card .butter-video {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  /* v0.3c: contain, never crop; the transparent letterbox lets the blurred
+   * poster backdrop show instead of black bars. */
+  object-fit: contain !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+.butter-video-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.butter-video-spinner {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: -14px 0 0 -14px !important;
+  border-radius: 50% !important;
+  border: 3px solid rgba(255, 255, 255, 0.28) !important;
+  border-top-color: #ffffff !important;
+  box-sizing: border-box !important;
+  animation: butter-video-spin 900ms linear infinite !important;
+}
+
+@keyframes butter-video-spin {
+  to { transform: rotate(360deg); }
+}
+
+.butter-video-message {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -48px) !important;
+  max-width: calc(100% - 32px) !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.7) !important;
+  color: #ffffff !important;
+  font: 500 12px/1.35 system-ui, -apple-system, sans-serif !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* v0.3.1a: the sound note is a bottom-left corner toast, never a centred pill
+ * over the picture. It is shown for about 2.5 s only when a video-only
+ * fallback starts playing, then fades out. It is a button, so tapping it (or
+ * the mute control) opens the fullscreen player, which resolves video+audio.
+ * While fading or hidden it takes no pointer events and no layout space. */
+.butter-video-note {
+  position: absolute !important;
+  left: 10px !important;
+  bottom: 10px !important;
+  z-index: 4 !important;
+  max-width: calc(100% - 64px) !important;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.72) !important;
+  color: #ffffff !important;
+  font: 500 11px/1.3 system-ui, -apple-system, sans-serif !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  cursor: pointer !important;
+  transition: opacity 240ms ease !important;
+}
+
+.butter-video-note.is-visible {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.butter-video-note[hidden] {
+  display: none !important;
+}
+
+.butter-video-retry {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, 8px) !important;
+  z-index: 4 !important;
+  pointer-events: auto !important;
+  margin: 0 !important;
+  padding: 7px 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.72) !important;
+  color: #ffffff !important;
+  font: 600 12px/1.2 system-ui, -apple-system, sans-serif !important;
+  cursor: pointer !important;
+}
+
+.butter-video-retry[hidden],
+.butter-video-mute[hidden] {
+  display: none !important;
+}
+
+.butter-card[data-butter-card-kind="video"] .butter-video-message + .butter-video-retry {
+  /* retry replaces the message position when it is the only visible element */
+}
+
+.butter-video-mute {
+  position: absolute !important;
+  right: 10px !important;
+  bottom: 10px !important;
+  z-index: 5 !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(0, 0, 0, 0.66) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.butter-video-mute svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+  fill: #ffffff !important;
+}
+
+.butter-video-mute .butter-video-wave,
+.butter-video-mute .butter-video-cross {
+  fill: none !important;
+  stroke: #ffffff !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round !important;
+}
+
+.butter-video-mute .butter-video-wave {
+  display: none !important;
+}
+
+.butter-video-mute.is-unmuted .butter-video-wave {
+  display: block !important;
+}
+
+.butter-video-mute.is-unmuted .butter-video-cross {
+  display: none !important;
+}
+
+.butter-card[data-butter-card-kind="video"] .butter-card-duration {
+  right: 10px !important;
+  top: 10px !important;
+  bottom: auto !important;
+}
+
+.butter-card[data-butter-card-kind="video"] .butter-card-play {
+  z-index: 3 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .butter-video-spinner {
+    animation: none !important;
+  }
+  .butter-video-note {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Static launcher long-press shortcut: the always-available way into Butter's
+    settings, independent of Reddit's own menu (which is the primary entry point
+    injected by the skin content script).
+
+    Requires on the launcher activity in AndroidManifest.xml:
+        <meta-data android:name="android.app.shortcuts"
+                   android:resource="@xml/shortcuts" />
+    and the target activity:
+        <activity android:name=".settings.SettingsActivity" ... />
+    Labels must be string resources, not literals (aapt2 requirement).
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:shortcutId="app_settings"
+        android:shortcutLongLabel="@string/shortcut_settings_long"
+        android:shortcutShortLabel="@string/shortcut_settings_short">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="io.github.thomastzh.butter.settings.SettingsActivity"
+            android:targetPackage="io.github.thomastzh.butter" />
+    </shortcut>
+
+</shortcuts>

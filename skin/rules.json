@@ -1,0 +1,121 @@
+[
+  {
+    "id": "app.install_sheet",
+    "selector": "div.rpl-bottom-sheet.configured-xpromo",
+    "fallback": [
+      "[id^=\"configured-xpromo\"] div.rpl-bottom-sheet",
+      "[id^=\"configured-xpromo\"]",
+      "configured-xpromo-modal"
+    ],
+    "action": "hide",
+    "note": "v1 hard gate: the 'Get the best of Reddit in the app' bottom sheet. It is a modal over the feed, inserted about 30 s after load (tracking type global_feeds_30_sec), and it adds body.rpl-scroll-lock. Hidden by selector; content_skin.js releases the scroll lock and keeps a text-walk fallback. The container id carries the mweb3x experiment name, so only the configured-xpromo prefix is matched. Confirmed on device 2026-12-06."
+  },
+  {
+    "id": "app.install_banner",
+    "selector": "configured-xpromo-modal",
+    "fallback": [
+      "[data-xpromo-view-san^=\"xpromo|view\"]",
+      "shreddit-app-promo",
+      "shreddit-app-promo-banner",
+      "shreddit-app-install"
+    ],
+    "action": "hide",
+    "note": "Cross-surface app-install prompts: the configured-xpromo modal host (empty custom element that injects the sheet, data-xpromo-view-san=xpromo|view|page_fade_blocking) plus other app banners. configured-xpromo-modal and data-xpromo-view-san confirmed on device 2026-12-06; the shreddit-app-* hooks are unverified but harmless when absent."
+  },
+  {
+    "id": "app.xpromo_pill",
+    "selector": "#xpromo-small-header",
+    "fallback": [
+      "a#open-app-header-cta",
+      "[id^=\"xpromo-\"]"
+    ],
+    "action": "hide",
+    "note": "'Open App' pill in the header, on feed and post pages. Confirmed on device 2026-12-06."
+  },
+  {
+    "id": "ad.promoted_post",
+    "selector": "shreddit-ad-post",
+    "fallback": [
+      "shreddit-post[promoted]",
+      "article.promotedlink",
+      "article:has(> shreddit-ad-post)",
+      "[data-testid=\"promoted-post\"]"
+    ],
+    "action": "hide",
+    "note": "Promoted feed unit (class promotedlink, attribute promoted, ad-events JSON). The article wrapper is hidden too when present so no empty slot is left behind. Confirmed on device 2026-12-06 (3 units seen in one feed)."
+  },
+  {
+    "id": "ad.comments_page_ad",
+    "selector": "shreddit-comments-page-ad",
+    "fallback": [
+      "[data-testid=\"comments-page-ad\"]"
+    ],
+    "action": "hide",
+    "note": "One ad slot per post page. Confirmed on live Reddit 2026-12-06."
+  },
+  {
+    "id": "ad.slot_placeholder",
+    "selector": "shreddit-dynamic-ad-link",
+    "fallback": [
+      "[data-testid=\"ad-slot\"]",
+      "[data-ad-slot]"
+    ],
+    "action": "hide",
+    "note": "Empty ad slot hosts; removes the leftover gap so the feed does not jump. Hook unverified on 2026-12-06 (no slot rendered in the discovered feeds); the rule is inert when absent."
+  },
+  {
+    "id": "banner.cookie_consent",
+    "selector": "#data-protection-consent-dialog",
+    "fallback": [
+      "shreddit-async-loader#data-protection-consent-wrapper",
+      "data-protection-consent",
+      "rpl-dialog-sheet#data-protection-consent-sheet"
+    ],
+    "action": "hide",
+    "note": "Cookie consent dialog. On the 2026-12-06 device run it renders as shreddit-async-loader#data-protection-consent-wrapper > data-protection-consent > rpl-dialog-sheet#data-protection-consent-sheet. Hidden only, never auto-accepted."
+  },
+  {
+    "id": "nav.left_sidebar",
+    "selector": "#left-sidebar-container",
+    "fallback": [
+      "div.left-sidebar",
+      "reddit-skip-to-sidebar"
+    ],
+    "action": "hide",
+    "note": "Left navigation/sidebar column. Present but scaled out at phone width; hiding it also removes its empty grid column. Confirmed in discovery on device 2026-12-06."
+  },
+  {
+    "id": "nav.right_sidebar",
+    "selector": "#right-sidebar-container",
+    "fallback": [
+      "div.right-sidebar",
+      "[data-testid=\"subreddit-sidebar\"]",
+      "shreddit-sidebar"
+    ],
+    "action": "hide",
+    "note": "Right sidebar and community about box on post pages. Hooks unverified in the 2026-12-06 feed run (mobile feed has no right column); inert when absent."
+  },
+  {
+    "id": "post.recommended",
+    "selector": "shreddit-post[recommendation-source]",
+    "fallback": [
+      "shreddit-feed-carousel",
+      "shreddit-recommendations",
+      "[data-testid=\"recommendations-carousel\"]",
+      "shreddit-async-loader[bundlename*=\"recommend\"]"
+    ],
+    "action": "hide",
+    "note": "Suggested and recommended posts and carousels. shreddit-post carries recommendation-source when Reddit marks a unit as suggested (PLAN 7.1); the carousel hooks are unverified in the logged-out feed on 2026-12-06 and inert when absent."
+  },
+  {
+    "id": "awards.tray",
+    "selector": "shreddit-comment-awards",
+    "fallback": [
+      "shreddit-award-tray",
+      "[data-testid=\"awards-tray\"]",
+      "shreddit-award-button"
+    ],
+    "action": "hide",
+    "note": "Awards trays and the give-award button under posts and comments. Hooks unverified on device 2026-12-06 (no awarded post in the run); inert when absent."
+  }
+]

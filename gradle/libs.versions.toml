@@ -1,0 +1,36 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+# GeckoView release channel. Pinned to 153 for v0.1: every acceptance-relevant
+# behaviour was device-verified on it, and the login/drawer "regressions" that
+# triggered the 161 experiment turned out to be Reddit's automation challenge,
+# not the engine (see docs/evidence/gv161/README.md). A future bump needs the
+# workspace-local .sdk/ with android-37.2 documented in docs/DEV.md.
+geckoview = "153.0.20260810162159"
+androidx-activity = "1.13.0"
+swiperefreshlayout = "1.1.0"
+# t23 native gallery viewer: ViewPager2 for the pager, Coil for image loading.
+viewpager2 = "1.1.0"
+coil = "2.7.0"
+# Media3 Transformer muxes downloaded v.redd.it video+audio tracks. Pin the same
+# version GeckoView 153 pulls in (media3-exoplayer 1.10.1) so the shared media3
+# artifacts stay ABI-aligned.
+media3 = "1.10.1"
+junit = "4.13.2"
+
+[libraries]
+geckoview = { module = "org.mozilla.geckoview:geckoview", version.ref = "geckoview" }
+androidx-activity = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
+swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swiperefreshlayout" }
+viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
+coil = { module = "io.coil-kt:coil", version.ref = "coil" }
+media3-transformer = { module = "androidx.media3:media3-transformer", version.ref = "media3" }
+media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
+media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
+media3-exoplayer-dash = { module = "androidx.media3:media3-exoplayer-dash", version.ref = "media3" }
+media3-exoplayer-hls = { module = "androidx.media3:media3-exoplayer-hls", version.ref = "media3" }
+media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

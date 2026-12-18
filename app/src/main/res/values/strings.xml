@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher long-press shortcut labels (M3c). Static shortcuts require
+         string-resource references, not literals. -->
+    <string name="shortcut_settings_short">App settings</string>
+    <string name="shortcut_settings_long">Butter app settings</string>
+</resources>

@@ -1,0 +1,20 @@
+# Gradle and build outputs
+*.apk
+.gradle/
+.gradle-home/
+.kotlin/
+build/
+app/build/
+local.properties
+.build.lock
+
+# Generated from //skin by the syncSkinAssets task
+app/src/main/assets/skin/
+
+# Tooling scratch
+.tmp*/
+
+# IDE and OS noise
+.idea/
+*.iml
+.DS_Store

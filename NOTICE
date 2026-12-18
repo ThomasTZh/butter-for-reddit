@@ -1,0 +1,132 @@
+# Third-party notices for Butter
+
+Butter is licensed under the GNU General Public License, version 3 only (GPL-3.0-only).
+The full licence text is in [LICENSE](LICENSE). This file records the third-party components that
+Butter bundles or links against, their licences, and where their source is.
+
+The state described here is the **v0.3.1 release build** (version `0.3.1`, versionCode `6`, build
+`1d5d4a97…3981d`; the skin reports `0.3.1`). Every component listed below ships in that APK. Re-check
+this file whenever a dependency or bundled artifact changes.
+
+## Butter itself
+
+Copyright (C) 2026 ThomasTZh and the Butter contributors.
+
+Licensed under GPL-3.0-only. This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+Source: the repository this file is part of. Build instructions are in [docs/BUILD.md](docs/BUILD.md).
+
+## GeckoView 153.0.20260810162159 (shipped)
+
+- **What it is:** Mozilla's embeddable Gecko engine, the same engine Firefox for Android uses. It
+  renders reddit.com in Butter.
+- **Licence:** Mozilla Public License 2.0 (MPL-2.0).
+  <https://www.mozilla.org/MPL/2.0/>
+- **Used as:** an unmodified Maven dependency (`org.mozilla.geckoview:geckoview`). Butter does not
+  patch or rebuild GeckoView; the `arm64-v8a` native libraries and `assets/omni.ja` in the APK come
+  from that artifact.
+- **Source:** <https://github.com/mozilla/geckoview>
+  (GeckoView is cut from the mozilla-central repository: <https://hg.mozilla.org/mozilla-central/>).
+  The exact artifact is published at
+  <https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview/153.0.20260810162159/geckoview-153.0.20260810162159.pom>
+  (GeckoView docs: <https://mozilla.github.io/geckoview/>).
+- **MPL-2.0 obligations:** the source of the MPL-covered files is available from the upstream links
+  above. If Butter ever patches GeckoView, those modified files must be published under MPL-2.0
+  (section 3.2). GeckoView in turn bundles other Mozilla and third-party components; their notices
+  travel with the GeckoView source tree.
+
+## uBlock Origin 1.77.4 (shipped)
+
+- **What it is:** the real uBlock Origin extension. The APK bundles the pinned Mozilla Add-ons XPI
+  unmodified at `app/src/main/assets/extensions/ublock/ublock_origin.xpi`; on first run Butter copies
+  it to its private files directory and installs it into the Gecko profile through
+  `WebExtensionController`. Butter does not patch it.
+- **Licence:** GNU General Public License, version 3 (GPL-3.0).
+- **Source:** <https://github.com/gorhill/uBlock>, release tag `1.77.4`.
+- **Add-on page (AMO):** <https://addons.mozilla.org/firefox/addon/ublock-origin/>
+- **Pinned artifact:** <https://addons.mozilla.org/firefox/downloads/file/5316374/ublock_origin-1.77.4.xpi>
+  - extension id `uBlock0@raymondhill.net`, version `1.77.4`
+  - 6,414,243 bytes (672 files, AMO-signed: `META-INF/mozilla.rsa`, `META-INF/mozilla.sf`,
+    `META-INF/cose.manifest`, `META-INF/cose.sig`)
+  - SHA-256 `5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a`
+  - The same hash is pinned in `scripts/ubo-pin.sh` (`scripts/ubo-pin.sh` verifies the bundled file)
+    and is checked again at runtime before install.
+- **GPL-3.0 obligations:** the complete corresponding source of the bundled version is the upstream
+  release tag above, unmodified. Butter's own GPL-3.0-only licence is compatible with bundling it.
+
+## AndroidX Media3 1.10.1 (shipped)
+
+- **What it is:** `media3-transformer` and its dependencies mux a downloaded video stream with its
+  audio track so the saved file plays with sound; `media3-exoplayer`, `media3-exoplayer-dash`, `media3-exoplayer-hls` and
+  `media3-ui` play v.redd.it's DASH manifest in Butter's own fullscreen player (t25), including the
+  separate video and audio tracks.
+- **Licence:** Apache License 2.0. <https://www.apache.org/licenses/LICENSE-2.0>
+- **Source:** <https://github.com/androidx/media>
+- **Version:** pinned to 1.10.1 in `gradle/libs.versions.toml`. The Apache-2.0
+  licence text of the AndroidX libraries that are already in the APK ships inside it as
+  `META-INF/androidx/*/LICENSE.txt`.
+
+## AndroidX Activity 1.13.0 (shipped)
+
+- **What it is:** `androidx.activity:activity-ktx`, the activity base and back-press dispatcher that
+  Butter's single activity uses.
+- **Licence:** Apache License 2.0. <https://www.apache.org/licenses/LICENSE-2.0>
+- **Source:** <https://github.com/androidx/androidx> (`activity` component).
+
+## Kotlin standard library 2.5.0 (shipped)
+
+- **What it is:** the Kotlin runtime that Butter's Kotlin code compiles against.
+- **Licence:** Apache License 2.0. <https://www.apache.org/licenses/LICENSE-2.0>
+- **Source:** <https://github.com/JetBrains/kotlin>
+
+## AndroidX ViewPager2 1.1.0 (shipped, t23 gallery viewer)
+
+- **What it is:** the horizontal pager that gives Butter's own gallery viewer finger-following
+  paging at any drag speed, replacing Reddit's fling-only carousel.
+- **Licence:** Apache License 2.0. <https://www.apache.org/licenses/LICENSE-2.0>
+- **Source:** <https://github.com/androidx/androidx> (`viewpager2` component).
+
+## Coil 2.7.0 (shipped, t23 gallery viewer)
+
+- **What it is:** Kotlin image loader used by the native gallery viewer to fetch and display the
+  full-size i.redd.it images, with a graceful failure placeholder.
+- **Licence:** Apache License 2.0. <https://www.apache.org/licenses/LICENSE-2.0>
+- **Source:** <https://github.com/coil-kt/coil>
+
+## Launcher icon artwork (not GPL)
+
+- **Artist:** Dr Ham Hamster, hand-drawn.
+- **Original:** `icon/butterIcon.jpg` (2048 x 2048 PNG data in a `.jpg` file), kept unmodified;
+  sha256 `2d6983344d20334225e372406619d6056d685303e4e87a87ddf420427e7acd0f`.
+- **Permission and licence:** the artwork is used with the artist's permission. It is **not** covered
+  by the project's GPL-3.0-only licence. The permission covers the original drawing and the icon
+  assets derived from it in `assets/icon/` and `app/src/main/res/mipmap-*`. Reusing the artwork
+  outside this project needs the artist's permission.
+- **Credit:** Dr Ham Hamster is credited by name in the README acknowledgements, in
+  [THIRD_PARTY.md](THIRD_PARTY.md) and in the release notes.
+
+## GPL source offer
+
+Butter is distributed as APK builds, not through an app store. For every build that is released:
+
+1. **Butter's source:** the complete corresponding source is the Git commit/tag the APK was built
+   from. The build is from that source tree with no changes, using the toolchain documented in
+   [docs/BUILD.md](docs/BUILD.md); the release notes name the commit.
+2. **Bundled GPL component:** uBlock Origin 1.77.4 is bundled unmodified, so its corresponding
+   source is the upstream release at <https://github.com/gorhill/uBlock/releases/tag/1.77.4>.
+3. **Written offer:** if a release is ever distributed without the source alongside it, the same
+   release notes carry a written offer to provide the corresponding source on request. Releases are
+   GitHub Releases in this public repository, where the tagged source is available. Earlier binary
+   releases (v0.1 to v0.3) predate the current single-commit source tree; their corresponding source
+   is available from the maintainer on request, as stated in those release notes.
+
+## Trademarks and affiliation
+
+Butter is not affiliated with, endorsed by, or sponsored by Reddit, Inc. or Mozilla. "Reddit" is a
+trademark of Reddit, Inc. "Mozilla", "Firefox" and "Gecko" are trademarks of the Mozilla Foundation.
+Butter's own name and label do not use Reddit's marks, and no Reddit artwork is copied into the app's
+resources; the launcher icon is the Butter adaptive icon derived from Dr Ham Hamster's artwork,
+credited above. Reddit's wordmark, logo and interface that appear inside the app are rendered from
+reddit.com itself.

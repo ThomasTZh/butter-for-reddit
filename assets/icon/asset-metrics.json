@@ -1,0 +1,148 @@
+{
+  "artwork": {
+    "path": "icon/butterIcon.jpg",
+    "sha256": "2d6983344d20334225e372406619d6056d685303e4e87a87ddf420427e7acd0f",
+    "note": "PNG data with a .jpg name; never modified"
+  },
+  "cream": "#F9F4E3",
+  "content": {
+    "bbox": [
+      531,
+      553,
+      1520,
+      1434
+    ],
+    "size": [
+      989,
+      881
+    ],
+    "bboxCenter": [
+      1025.0,
+      993.0
+    ],
+    "centroid": [
+      1023.15,
+      1007.52
+    ]
+  },
+  "design": {
+    "adaptiveCanvasDp": 108,
+    "foregroundFraction": 0.55,
+    "foregroundContentDp": 59.4,
+    "foregroundMaxRadiusDp": 34.6,
+    "maskRadiusDp": 36,
+    "clipAtFraction": {
+      "0.55": 0.0,
+      "0.66_maxRadiusDp": 41.25
+    },
+    "legacyFraction": 0.66,
+    "roundFraction": 0.72
+  },
+  "assets": [
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+      "bytes": 6079,
+      "sha256": "0400268fbd34ae63139178aea8af83b8ddfe385909f4de54cf6f5d71dc1a4fb2"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+      "bytes": 11426,
+      "sha256": "a9cac9d08ef4fa2b67b10ee9b9ba32d776a7818a150c71fa4b054b71d5839157"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+      "bytes": 17552,
+      "sha256": "7f68cbef89ede878c0cfb8544d7a929ab020b469527d48705a401f9bbb7b01e9"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "bytes": 31857,
+      "sha256": "f00ceccc7c5fe7b9f2cfdd7113fff20c7829dd3e83f382dbf163894065d5102c"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "bytes": 49108,
+      "sha256": "ecea67415758d6a4e0a57ab0c2ce5c026d41ab3449f89e0168b7612fe8610997"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "bytes": 2316,
+      "sha256": "1ad8890d7f087380e912e483ca5ced1e6afef4ec4891afee05d4427c12f6eb00"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "bytes": 4333,
+      "sha256": "adeebb2ea8a35d1e9caab2a169bd8c9b4418bfa8b1c70f880462768862d0cb4c"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 6691,
+      "sha256": "d5b00cb671286acf7095e90d95a7c361daf74f04469e0f220d5530778594a0a4"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 12398,
+      "sha256": "21ffccbb46fb1a5cda7e6bcf8a858baca8c7ab73d9378c50a4b663d4a914fe3e"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 18704,
+      "sha256": "c5d1791b8e6352bc1da6a24d0a43320ca773bc6014d1db37b31006747ad390d6"
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 2809,
+      "sha256": "6a34e3c04a2bba745ed391f18ccdc5be2269cf3a483c48ad1ec79cc22417d488"
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 5121,
+      "sha256": "2228391326659a32f99f74b6adabe355c97916a7754400f1d17f127f32126907"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 7989,
+      "sha256": "726ce9ea54c45159495628e58d8d2ada794b7974bdda317a8bd96f1787d01358"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 14348,
+      "sha256": "f704d4d09e41392cdb2b07ee21b6c9b8fd658fc345bab4bfb01d47703df54129"
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 21543,
+      "sha256": "8635558f1f54256559d0e2ddb96a5b93c2bf14748cde610279c882e594e481d5"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 268,
+      "sha256": "5056b7226b3f58e65a61739e8ab6f5c52099fccee3ae9aad0e8856f31709e3fa"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "bytes": 268,
+      "sha256": "5056b7226b3f58e65a61739e8ab6f5c52099fccee3ae9aad0e8856f31709e3fa"
+    },
+    {
+      "path": "app/src/main/res/values/colors.xml",
+      "bytes": 193,
+      "sha256": "a168797f03f4bf7e7e86c7dca88ae1b14013a0c53a1f58f1074c96440c57c6e7"
+    },
+    {
+      "path": "assets/icon/butter-512.png",
+      "bytes": 80824,
+      "sha256": "c3d02470dba9fe454d3d6cbbf2b3ca3519816cce609983c77d24611aba527bbe"
+    },
+    {
+      "path": "assets/icon/adaptive-foreground.png",
+      "bytes": 49108,
+      "sha256": "ecea67415758d6a4e0a57ab0c2ce5c026d41ab3449f89e0168b7612fe8610997"
+    },
+    {
+      "path": "assets/icon/adaptive-background.png",
+      "bytes": 1816,
+      "sha256": "cb139bf2a2a3129423d5c86fdfb8b0f0b6c0eae70d13bd31fb47bbc747206733"
+    }
+  ]
+}

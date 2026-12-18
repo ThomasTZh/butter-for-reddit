@@ -1,0 +1,37 @@
+{
+  "manifest_version": 2,
+  "name": "Butter skin",
+  "version": "0.3.1",
+  "description": "Declutter skin for reddit.com injected by the Butter Android app. Hides or restyles Reddit's own elements only; never rebuilds the page.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "skin@butter.app",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "geckoViewAddons"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "persistent": false
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.reddit.com/*"
+      ],
+      "run_at": "document_start",
+      "all_frames": false,
+      "js": [
+        "content_skin.js"
+      ],
+      "css": [
+        "cleanup.css"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- M4 media: progress notification for video downloads, and the dataSync
+         foreground service that runs the download+mux. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Legacy storage only: saving to MediaStore needs no permission from API 29. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Butter"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <!--
+            Rotation and other configuration changes must not recreate the
+            activity: GeckoView owns a rendering surface and a live session, so
+            we handle them in place and let the engine reflow.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Launcher long-press shortcut to Butter settings (M3c, skin's
+                 res/xml/shortcuts.xml). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- M4: downloads the v.redd.it video+audio tracks, muxes them and
+             inserts the result into MediaStore. Not exported. -->
+        <service
+            android:name=".media.VideoDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- M7b: native post overlay. A second GeckoSession on the shared
+             runtime so the feed document is never reloaded on Back. Not
+             exported; opened only from the skin's open_post bridge message. -->
+        <activity
+            android:name=".overlay.PostOverlayActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar" />
+
+        <!-- M6d: Butter's own fullscreen ExoPlayer for Reddit-hosted videos.
+             Not exported; opened only from the skin bridge while MainActivity
+             owns the post, so Back returns to the same post position. -->
+        <activity
+            android:name=".player.PlayerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar" />
+
+        <!-- M6b: Butter's own fullscreen gallery viewer. Not exported; opened
+             only from the skin bridge while MainActivity owns the post. -->
+        <activity
+            android:name=".viewer.GalleryActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar" />
+
+        <!-- M3c: the four Butter settings, opened from the skin's injected menu
+             row and the launcher shortcut. Written by the skin task. -->
+        <activity
+            android:name=".settings.SettingsActivity"
+            android:exported="false"
+            android:label="App settings" />
+    </application>
+
+</manifest>
